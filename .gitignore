@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+dist/
+.pytest_cache/
+.coverage
+*.pklg
+cosori_kettle/_version.py
