@@ -21,9 +21,9 @@ test = ["pytest>=8", "pytest-asyncio>=0.24", "pytest-cov"]
 cosori-kettle = "cosori_kettle.cli:run"
 
 [project.urls]
-"Source code" = "https://github.com/andrewmitchell-automations/python-cosori-kettle"
-"Bug Tracker" = "https://github.com/andrewmitchell-automations/python-cosori-kettle/issues"
-"Changelog" = "https://github.com/andrewmitchell-automations/python-cosori-kettle/blob/main/CHANGELOG.md"
+"Source code" = "https://github.com/alphaomegateam/python-cosori-kettle"
+"Bug Tracker" = "https://github.com/alphaomegateam/python-cosori-kettle/issues"
+"Changelog" = "https://github.com/alphaomegateam/python-cosori-kettle/blob/main/CHANGELOG.md"
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]

@@ -1,7 +1,7 @@
 # python-cosori-kettle
 
 Local Bluetooth control for the **Cosori CS108-NK** smart gooseneck kettle, with no cloud and no VeSync app.
-It is the library behind the [Cosori Kettle Local Home Assistant integration](https://github.com/andrewmitchell-automations/hass-cosori-kettle-local).
+It is the library behind the [Cosori Kettle Local Home Assistant integration](https://github.com/alphaomegateam/hass-cosori-kettle-local).
 
 > Not affiliated with Cosori, Arovast or VeSync. The protocol was decoded from Bluetooth captures of the official app.
 > Use it at your own risk.
