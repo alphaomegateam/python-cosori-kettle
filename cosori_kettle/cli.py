@@ -8,23 +8,34 @@ import logging
 import os
 
 from bleak import BleakScanner
+from bleak.backends.scanner import AdvertisementData
 
 from .data import BrewMode
 from .kettle import CosoriKettle, generate_key
 from .protocol import MANUFACTURER_ID
 
 
+def _is_kettle(adv: AdvertisementData) -> bool:
+    data = adv.manufacturer_data.get(MANUFACTURER_ID)
+    return data is not None and data[:2] == b"\x01\xfe"
+
+
 async def _find(address: str | None, timeout: float, key: str) -> CosoriKettle:
+    """Find the kettle. The key is only sent to a pinned address or to the one kettle in range."""
     if address:
         device = await BleakScanner.find_device_by_address(address, timeout=timeout)
+        if device is None:
+            raise SystemExit(f"No device at {address}. Is the VeSync app closed?")
     else:
-        device = await BleakScanner.find_device_by_filter(
-            lambda d, adv: MANUFACTURER_ID in adv.manufacturer_data or (d.name or "").startswith("Cosori"),
-            timeout=timeout,
-        )
-    if device is None:
-        raise SystemExit("Kettle not found. Is the VeSync app closed?")
-    print(f"Found {device.name} ({device.address})")
+        found = await BleakScanner.discover(timeout=min(timeout, 10), return_adv=True)
+        kettles = [device for device, adv in found.values() if _is_kettle(adv)]
+        if not kettles:
+            raise SystemExit("Kettle not found. Is the VeSync app closed?")
+        if len(kettles) > 1:
+            listing = "\n".join(f"  {d.address} {d.name or ''}" for d in kettles)
+            raise SystemExit(f"More than one kettle found; choose one with --address:\n{listing}")
+        device = kettles[0]
+        print(f"Found {device.name} ({device.address}). Use --address {device.address} to pin it.")
     return CosoriKettle(device, key)
 
 
@@ -62,7 +73,11 @@ async def _main(args: argparse.Namespace) -> None:
 
 def run() -> None:
     parser = argparse.ArgumentParser(prog="cosori-kettle")
-    parser.add_argument("--address", help="BLE address (a UUID on macOS)")
+    parser.add_argument(
+        "--address",
+        default=os.environ.get("COSORI_KETTLE_ADDRESS"),
+        help="BLE address (a UUID on macOS), or set COSORI_KETTLE_ADDRESS",
+    )
     parser.add_argument("--timeout", type=float, default=15)
     parser.add_argument("--key", help="32-character login key (or set COSORI_KETTLE_KEY)")
     parser.add_argument("-v", "--verbose", action="store_true")

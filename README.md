@@ -51,6 +51,7 @@ The kettle accepts one Bluetooth connection at a time. Close the VeSync app befo
 
 ```bash
 export COSORI_KETTLE_KEY=<your key>
+export COSORI_KETTLE_ADDRESS=<the address that "pair" printed>  # sends the key only to this kettle
 uvx --from python-cosori-kettle cosori-kettle status
 uvx --from python-cosori-kettle cosori-kettle start mybrew --temp 172
 uvx --from python-cosori-kettle cosori-kettle watch 120
